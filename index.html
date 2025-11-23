@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title id="htmlTitle">Can you name all the Nitro/Custom Tracks?</title>
+<link rel="icon" type="image/png" href="icon.png" sizes="512x512">
+<style>
+  :root{
+    --box-width:150px;
+    --box-height:65px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    color:#fff;
+    background:#000;
+    overflow:auto;
+  }
+
+  /* --- CSS Addition for preventing scrolling (NEW) --- */
+  .no-scroll {
+    overflow: hidden !important;
+  }
+
+  /* Background video */
+  #bgVideo{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    z-index:-1;
+  }
+
+  /* Fixed input area */
+  .top-bar{
+    position:fixed;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:20;
+    text-align:center;
+    background: rgba(255,255,255,0.85);
+    color:#111;
+    padding:10px 16px;
+    border-radius:12px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+    min-width:320px;
+  }
+  .top-bar h1{
+    margin:0 0 6px; font-size:18px;
+  }
+  .top-bar #remaining{
+    margin-bottom:8px; font-weight:700;
+  }
+  .top-bar input[type="text"]{
+    width:300px;
+    padding:8px 10px;
+    border-radius:8px;
+    border:2px solid #333;
+    outline:none;
+    font-size:15px;
+    text-align:center;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  /* CSS for incorrect animation */
+  .top-bar input[type="text"].error {
+    animation: shake-error 0.3s ease-in-out;
+    border-color: #ff3333;
+  }
+
+  @keyframes shake-error {
+    0%, 100% { transform: translateX(0) }
+    20%, 60% { transform: translateX(-5px) }
+    40%, 80% { transform: translateX(5px) }
+  }
+
+  /* CSS for correct animation */
+  .course-box.filled{
+    background: rgba(16,200,16,0.3);
+    border-color: rgba(50,220,50,1);
+    box-shadow: 0 0 12px rgba(50,220,50,0.12);
+    font-weight:700;
+    animation: pulse-green 0.4s ease-out;
+  }
+
+  @keyframes pulse-green {
+      0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 20px rgba(50,220,50,0.7);
+      }
+      100% {
+          transform: scale(1);
+          box-shadow: 0 0 12px rgba(50,220,50,0.12);
+      }
+  }
+
+  /* Content padding (to avoid overlapping with top-bar)*/
+  .wrapper{
+    margin-top:140px;
+    padding-bottom:100px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    align-items:center;
+  }
+
+  /* 1 row = Cup image + 4 course boxes (side-by-side) */
+  .cup-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:min(1100px, 96%);
+  }
+
+  .cup-image{
+    width:100px;
+    height:100px;
+    border-radius:10px;
+    object-fit:cover;
+    flex-shrink:0;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);
+    border:2px solid rgba(255,255,255,0.12);
+    background:#fff;
+  }
+
+  .course-box{
+    width: 225px;
+    height: 65px;
+    border-radius:10px;
+    border:2px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    color: #fff;
+    transition: all 220ms ease;
+    overflow:hidden;
+    text-align:center;
+    padding:6px;
+    word-break:break-word;
+  }
+
+  datalist option{ color:#000; }
+
+  /* Settings for vertical screens */
+  @media (max-aspect-ratio: 1/1) {
+    .cup-row {
+      display: grid;
+      grid-template-columns: 100px auto auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 12px 12px;
+    }
+
+    .cup-image {
+      grid-row: 1 / span 2;
+      justify-self: start;
+      align-self: center;
+      transform: translateX(48px);
+    }
+
+    .course-box:nth-child(2),
+    .course-box:nth-child(4) {
+      grid-column: 2;
+      transform: translateX(90px);
+    }
+
+    .course-box:nth-child(3),
+    .course-box:nth-child(5) {
+      grid-column: 3;
+      transform: translateX(-5px);
+    }
+
+    .course-box:nth-child(2) { grid-row: 1; }
+    .course-box:nth-child(3) { grid-row: 1; }
+    .course-box:nth-child(4) { grid-row: 2; }
+    .course-box:nth-child(5) { grid-row: 2; }
+
+    .wrapper{
+      margin-top:170px;
+      padding-bottom:100px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      text-align: center;
+      background: rgba(255,255,255,0.85);
+      color: #111;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      min-width: 320px;
+    }
+  }
+  
+  /* --- Help Button CSS --- */
+  #helpButton {
+    position: fixed;
+    top: 20px; 
+    right: 20px; 
+    z-index: 50;
+    width: 100px; 
+    height: 100px; 
+    border-radius: 50%;
+    background: none; 
+    background-image: url('help.png'); 
+    background-size: cover; 
+    background-position: center;
+    background-repeat: no-repeat;
+    font-size: 0; 
+    text-indent: -9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: box-shadow 0.2s; 
+    border: none;
+    outline: none;
+  }
+  #helpButton:hover {
+    box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+  }
+
+  /* --- Language Toggle Button CSS (top: 150px) --- */
+  #langToggle {
+    position: fixed;
+    top: 150px; 
+    right: 35px; 
+    z-index: 50;
+    width: 70px; 
+    height: 40px; 
+    background-color: transparent; 
+    background-size: cover; 
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 2px solid #fff; 
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: border-color 0.2s;
+    font-size: 0; 
+  }
+  #langToggle:hover {
+    border-color: #3a6df0;
+  }
+
+  /* --- Modal (Popup) CSS --- */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .modal-content {
+    background: #fff;
+    color: #111;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 90%;
+    width: 675px; 
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    position: relative;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-content h2 {
+    margin-top: 0;
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 10px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 30px;
+    cursor: pointer;
+    color: #888;
+  }
+  .modal-close:hover {
+    color: #333;
+  }
+
+  .modal-content a {
+    color: #007bff; 
+    text-decoration: none; 
+  }
+  .modal-content a:hover {
+    text-decoration: underline; 
+  }
+</style>
+</head>
+<body>
+
+<video id="bgVideo" autoplay muted loop playsinline>
+  <source src="videos/back.mp4" type="video/mp4">
+</video>
+
+<button id="helpButton">?</button>
+
+<button id="langToggle" aria-label="Toggle Language"></button>
+
+<div class="top-bar">
+  <h1 id="mainTitle"></h1>
+  <div id="remaining"></div>
+  <input id="courseInput" type="text"> 
+</div>
+
+<div id="helpModal" class="modal-overlay">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <h2 id="modalTitle"></h2>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="wrapper" id="contentArea"></div>
+
+<script>
+// ====================================================================
+// コースデータ (日本語名、英語名、略称の順で統合)
+// index 0: 日本語名, index 1: 英語名, index 2: 略称リスト
+// ====================================================================
+const courseData = [
+  ["キノピオサーキット", "Toad Circuit", ["TC","TC"]],
+  ["デイジーヒルズ", "Daisy Hills", ["DH","DH"]],
+  ["プクプクラグーン", "Cheep Cheep Lagoon", ["CCL","CCL"]],
+  ["ヘイホーカーニバル", "Shy Guy Bazaar", ["SGB","SGB"]],
+  ["ウーフーアイランド1", "Wuhu Loop", ["WL","WL"]],
+  ["マリオサーキット", "Mario Circuit", ["MC","MC"]],
+  ["ミュージックパーク", "Music Park", ["MP","MP"]],
+  ["ロックロックマウンテン", "Rock Rock Mountain", ["RRM","RRM"]],
+  ["パックンスライダー", "Piranha Plant Slide", ["PPS","PPS"]],
+  ["ワリオシップ", "Wario Shipyard", ["WS","WS"]],
+  ["ネオクッパシティ", "Neo Bowser City", ["NBC","NBC"]],
+  ["ウーフーアイランド2", "Maka Wuhu", ["MW","MW"]],
+  ["DKジャングル", "DK Jungle", ["DKJ","DKJ"]],
+  ["ロゼッタプラネット", "Rosalina's Ice World", ["RIW","RIW"]],
+  ["クッパキャッスル", "Bowser Castle", ["BC","BC"]],
+  ["レインボーロード", "Rainbow Road", ["RR","RR"]],
+  ["64 ルイージサーキット", "N64 Luigi Raceway", ["N64 LR","rLR"]],
+  ["GBA クッパキャッスル1", "GBA Bowser Castle 1", ["GBA BC1","rBC1"]],
+  ["Wii キノコキャニオン", "Wii Mushroom Gorge", ["Wii MG","rMG"]],
+  ["DS ルイージマンション", "DS Luigi's Mansion", ["DS LM","rLM"]],
+  ["64 ノコノコビーチ", "N64 Koopa Troopa Beach", ["N64 KTB","rKTB"]],
+  ["SFC マリオサーキット2", "SNES Mario Circuit 2", ["SNES MC2","rMC2"]],
+  ["Wii ココナッツモール", "Wii Coconut Mall", ["Wii CM","rCM"]],
+  ["DS ワルイージピンボール", "DS Waluigi Pinball", ["DS WP","rWP"]],
+  ["64 カラカラさばく", "N64 Kalimari Desert", ["N64 KD","rKD"]],
+  ["DS DKスノーマウンテン", "DS DK Pass", ["DS DKP","rDKP"]],
+  ["GC デイジークルーザー", "GCN Daisy Cruiser", ["GCN DC","rDC"]],
+  ["Wii メイプルツリーハウス", "Wii Maple Treeway", ["Wii MT","rMT"]],
+  ["Wii ノコノコみさき", "Wii Koopa Cape", ["Wii KC","rKC"]],
+  ["GC ディノディノジャングル", "GCN Dino Dino Jungle", ["GCN DDJ","rDDJ"]],
+  ["DS キラーシップ", "DS Airship Fortress", ["DS AF","rAF"]],
+  ["SFC レインボーロード", "SNES Rainbow Road", ["SNES RR","rRR"]],
+  ["コンコルドタウン", "Concord Town", ["CT","CT"]],
+  ["64 マリオサーキット", "N64 Mario Raceway", ["N64 MR","rMR"]],
+  ["ガニバリーフォールズ", "Galvarny Falls", ["GF","GF"]],
+  ["GBA スカイガーデン", "GBA Sky Garden", ["GBA SG","rSG"]],
+  ["オータムフォレスト", "Autumn Forest", ["AF","AF"]],
+  ["GBA リバーサイドパーク", "GBA Riverside Park", ["GBA RP","rRP"]],
+  ["RMX マリオサーキット1", "RMX Mario Circuit 1", ["RMX MC1","RMX MC1"]],
+  ["GBA クッパキャッスル3", "GBA Bowser Castle 3", ["GBA BC3","rBC3"]],
+  ["64 フラッペスノーランド", "N64 Frappe Snowland", ["N64 FS","rFS"]],
+  ["64 モーモーファーム", "N64 Moo Moo Farm", ["N64 MMF","rMMF"]],
+  ["DS モンテタウン", "DS Delfino Square", ["DS DS","rDS"]],
+  ["GC マリオサーキット", "GCN Mario Circuit", ["GCN MC","rMC"]],
+  ["64 ヒュ～ドロ いけ2", "Banshee Boardwalk 2", ["BB2","BB2"]],
+  ["エレメンタルケイブ", "Elemental Cave", ["ECa","ECa"]],
+  ["SFC おばけぬま2", "SNES Ghost Valley 2", ["SNES GV2","rGV2"]],
+  ["DS プクプクビーチ", "DS Cheep Cheep Beach", ["DS CCB","rCCB"]],
+  ["DSチクタクロック", "DS Tick Tock Clock", ["DS TTC","rTTC"]],
+  ["GC きのこブリッジ", "GCN Mushroom Bridge", ["GCN MB","rMB"]],
+  ["DS サンサンさばく", "DS Desert Hills", ["DS DH","rDH"]],
+  ["キャッスルオブタイム", "Castle of Time", ["CoT","CoT"]],
+  ["DS ヨッシーフォールズ", "DS Yoshi Falls", ["DS YF","rYF"]],
+  ["64 チョコマウンテン", "N64 Choco Mountain", ["N64 CM","rCM"]],
+  ["DS きのこブリッジ", "DS Shroom Ridge", ["DS SR","rSR"]],
+  ["CTR タスマニアだいばくそう", "CTR Crash Cove", ["CCo","CCo"]],
+  ["CTR クモクモキャッスル", "CTR Cortex Castle", ["CCa","CCa"]],
+  ["レボサーキット", "Revo Circuit", ["RC","RC"]],
+  ["SFC チョコレ〜とう", "SNES Choco Island 2", ["SNES CI2","rCI2"]],
+  ["スタースロープ", "Star Slope", ["SSlo","SSlo"]],
+  ["サンドキャッスルパーク", "Sandcastle Park", ["SPar","SPar"]],
+  ["ジャングルいせき", "Jungle Ruins", ["JR","JR"]],
+  ["GC ルイージサーキット", "GCN Luigi Circuit", ["GCN LC","rLC"]],
+  ["ボルケーノビーチいせき", "Volcano Beach Ruins", ["VBR","VBR"]],
+  ["GC ヨッシーサーキット", "GCN Yoshi Circuit", ["GCN YC","rYC"]],
+  ["GBA ピーチサーキット", "GBA Peach Circuit", ["GBA PC","rPC"]],
+  ["メトロマッドネス", "Metro Madness", ["MMa","MMa"]],
+  ["GBA ルイージサーキット", "GBA Luigi Circuit", ["GBA LC"]],
+  ["SMO ミニカーチャレンジ", "SMO RC Challenge", ["RCC","RCC"]],
+  ["GBA クッパキャッスル4", "GBA Bowser Castle 4", ["GBA BC4","rBC4"]],
+  ["RMX ドーナツへいや1", "RMX Donut Plains 1", ["RMX DP1","RMX DP1"]],
+  ["ピーチのかくれスライダー", "Secret Slide", ["SSli","SSli"]],
+  ["DS ワリオスタジアム", "DS Wario Stadium", ["DS WS","rWS"]],
+  ["エルミーサーキット", "Ermii Circuit", ["ECi","ECi"]],
+  ["GC ベビーパーク", "GCN Baby Park", ["GCN BP","rBP"]],
+  ["GC クッパキャッスル", "GCN Bowser Castle", ["GCN BC",""]], 
+  ["SFC マリオサーキット3", "SNES Mario Circuit 3", ["SNES MC3","rMC3"]],
+  ["ビッグブルー", "Big Blue", ["BB","BB"]],
+  ["GBA ヘイホービーチ", "GBA Shy Guy Beach", ["GBA SGB","rSGB"]],
+  ["ビンゴパーティー", "Bingo Party", ["BP","BP"]],
+  ["スターゲイズサミット", "Stargaze Summit", ["SSu","SSu"]],
+  ["サンセットレースウェイ", "Sunset Raceway", ["SRa","SRa"]],
+  ["GBA オンボロさんばし", "GBA Broken Pier", ["GBA BP","rBP"]],
+  ["グレイシアマイン", "Glacier Mine", ["GM","GM"]],
+  ["フラワーベッドフォートレス", "Flowerbed Fortress", ["FF","FF"]],
+  ["シーサイドきゅうでん", "Seaside Palace", ["SPal","SPal"]],
+  ["DKR スターシティ", "DKR Star City", ["SC","SC"]],
+  ["きのこマウンテン", "Mushroom Mountain", ["MMo","MMo"]],
+  ["64 シャーベットランド", "N64 Sherbet Land", ["N64 SL","rSL"]],
+  ["ブロックアイランド", "Block Island", ["BI","BI"]],
+  ["DS クッパキャッスル", "DS Bowser Castle", ["DS BC",""]],
+  ["DKR ジャングルフォールズ", "DKR Jungle Falls", ["JF","JF"]],
+  ["レトロレースウェイ", "Retro Raceway", ["RRa","RRa"]],
+  ["こおりのどうくつ", "Frozen Grotto", ["FG","FG"]],
+  ["GBA レイクサイドパーク", "GBA Lakeside Park", ["GBA LP","rLP"]],
+  ["ドラゴングレイブヤード", "Dragon Burial Grounds", ["DBG","DBG"]],
+  ["ワープどかんアイランド", "Warp Pipe Island", ["WPI","WPI"]],
+  ["ネオメトロポリス", "Neo Metropolis", ["NM","NM"]],
+  ["ひんやりこうち", "Frosty Heights", ["FH","FH"]],
+  ["ナスティーノークのかくれが", "Gnasty Gnorc's Lair", ["GGL","GGL"]],
+  ["RMX バニラレイク1", "RMX Vanilla Lake 1", ["RMX VL1","RMX VL1"]],
+  ["クリフサイドサーキット", "Cliffside Circuit", ["CCi","CCi"]],
+  ["インターステラステラボトリー", "Interstellar Laboratory", ["IL","IL"]],
+  ["ダークマターフォートレス", "Dark Matter Fortress", ["DMF","DMF"]],
+  ["SFC ドーナッツへいや2", "SNES Donut Plains 2", ["SNES DP2","rDP2"]],
+  ["ぴょんぴょんスカイロード", "Soaring Skyway", ["SSk","SSk"]],
+  ["64 クッパキャッスル", "N64 Bowser Castle", ["N64 BC","rBC"]],
+  ["Wii DK スノーボードクロス", "Wii DK Summit", ["Wii DKS","rDKS"]],
+  ["えのなかのぬまちハイウェイ", "Painted Swamp Raceway", ["PSR","PSR"]],
+  ["ルーレットロード", "Roulette Road", ["RRo","RRo"]],
+  ["オービタルツイスター", "Orbital Outpost", ["OO","OO"]],
+  ["DS レインボーロード", "DS Rainbow Road", ["DS RR",""]],
+  ["コーラルみさき", "Coral Cape", ["CoC","CoC"]],
+  ["Wii ワリオこうざん", "Wii Wario's Gold Mine", ["Wii WGM","rWGM"]],
+  ["DS ピーチガーデン", "DS Peach Gardens", ["DS PG","rPG"]],
+  ["ゆきかぜのとりで", "Breezechill Citadel", ["BrC","BrC"]],
+  ["ダークサンクチュアリ", "Dark Sanctuary", ["DS","DS"]],
+  ["ヘルピラミッド", "Hell Pyramid", ["HP","HP"]],
+  ["GC キノコシティ", "GCN Mushroom City", ["GCN MuC","rMuC"]],
+  ["ダークスターキャッスル", "Dark Star Castle", ["DSC","DSC"]],
+  ["ドージさばく", "Doge Desert", ["DD","DD"]],
+  ["64 オンボロさんばし", "N64 Banshee Boardwalk", ["N64 BB","rBB"]],
+  ["64 DKジャングルパーク", "N64 DK's Jungle Parkway", ["N64 DKJP","rDKJP"]],
+  ["ミクのバースデースペクタキュラー2", "Miku's Birthday Spectacular 2", ["MBS2","MBS2"]],
+  ["64 レインボーロード", "N64 Rainbow Road", ["N64 RR",""]],
+  ["GBA レインボーロード", "GBA Rainbow Road", ["GBA RR",""]],
+  ["RMX レインボーロード1", "RMX Rainbow Road 1", ["RMX RR1","RMX RR1"]],
+  ["レインボーロード DX", "Rainbow Road Deluxe", ["RRDX","RRDX"]]
+];
+
+
+// ====================================================================
+// 言語コンテンツ定義 (コース名の表示/判定に使用するindexを追加)
+// ====================================================================
+const LANG_CONTENT = {
+    // 英語版
+    en: {
+        title: "Can you name all the Nitro/Custom Tracks?",
+        mainTitle: "Name All CT/Nitro Tracks Quiz",
+        remaining: (count) => `Remaining: <span id="leftCount">${count}</span> Tracks`,
+        placeholder: "Enter Course Name (Full or Acronym)",
+        modalTitle: "How to Play & Rules",
+        // 英語版のヘルプ内容 (省略)
+        modalContent: `<p>This game is a quiz where you must enter and fill in the names of all Custom Tracks (CTs) and original (Nitro/Retro) courses displayed. (The officially recognized English course name must be used for input in this mode.)</p>
+            <ul>
+              <li>
+                <strong>Input Method:</strong> Enter the course's official name (English) or Acronym into the input field at the top center, and press the Enter key.
+              </li>
+            </ul>
+            <p>
+              (Example) For <strong>N64 Kalimari Desert</strong>, you can enter "<strong>N64 Kalimari Desert</strong>", "<strong>N64 KD</strong>", or "<strong>rKD</strong>".
+            </p>
+            <p>
+              If multiple courses share the same simple acronym (e.g., "rCM" for <strong>Wii Coconut Mall</strong> and <strong>N64 Choco Mountain</strong>), the system will prioritize the course that appears first in the internal course data list. To correctly enter the later courses, you must use their full name or their specific console acronym (e.g., "<strong>N64 CM</strong>" instead of "<strong>rCM</strong>" if "<strong>rCM</strong>" points to Wii Coconut Mall).
+            </p>
+            
+            <ul>
+              <li>
+                <strong>Course Acronym Change:</strong> <a href="https://discord.gg/MExtXDS43u" target="_blank" style="color: #007bff;">On the CTGP-7 TT server on Discord</a>, Breezechill Citadel is Acronym as "BC", but since this conflicts with <strong>Bowser Castle</strong> ("BC"), it has been changed to "<strong>BrC</strong>" here.
+              </li>
+              <br>
+              <li>
+              
+                <strong>Translation:</strong> This site was created using Google Translate, so please excuse any imperfections in the translation.
+              </li>
+        `,
+        langCode: "en",
+        courseNameIndex: 1, // 英語名 (courseData[1])
+        toggleFlag: "jp.png" // 切り替えボタンに表示される旗 (日本語モードへ)
+    },
+    // 日本語版
+    ja: {
+        title: "CT/原作コース全部言えるかな",
+        mainTitle: "CT/原作コース全部言えるかな",
+        remaining: (count) => `残り: <span id="leftCount">${count}</span> コース`,
+        placeholder: "コース名（正式名）または略称を入力してEnter",
+        modalTitle: "遊び方・ルール",
+        // 日本語版のヘルプ内容 (省略)
+        modalContent: `<p>このゲームは、表示されている全てのカスタムトラック (CT) および原作のコース名を全て入力して答えるゲームです。(このモードでは、公式の日本語コース名を入力する必要があります。)</p>
+            <ul>
+              <li><strong>入力方法:</strong> 中央上の入力欄に、コースの正式名称（日本語）または略称を入力し、Enterキーを押してください。</li>
+            </ul>
+            <p>(例) 64 カラカラさばくの場合は "64 カラカラさばく" または "n64 KD" または "rKD"を入力してください</p>
+            <p>またDS レインボーロードなど "rXX" としたとき名前が被るコースは原作コースに登場しているかコースの順番で先になっているコースのみ判定が行われます。この例の場合DSレインボーロードを入力したいのであれば "DS レインボーロード" または "DS RR" と入力してください。 "rRR" と入力してしまうとSFC レインボーロードと入力したことなります。</p>
+            
+            <ul>
+              <li><strong>コース略称の変更について:</strong> DiscordにあるCTGP-7の<a href="https://discord.gg/MExtXDS43u" target="_blank" style="color: #007bff;">TAサーバー</a>ではゆきかぜのとりでではBCという略称になっていますがクッパキャッスルと略称が被ってしまうためここでは "BrC" という略称に変更しています。</li>
+            </ul>
+            <p>全て答えられるように頑張ってください！</p>
+        `,
+        langCode: "ja",
+        courseNameIndex: 0, // 日本語名 (courseData[0])
+        toggleFlag: "uk.png" // 切り替えボタンに表示される旗 (英語モードへ)
+    }
+};
+
+// ====================================================================
+// ゲームロジック
+// ====================================================================
+const contentArea = document.getElementById("contentArea");
+const boxes = [];
+const inputEl = document.getElementById("courseInput");
+const langToggleBtn = document.getElementById('langToggle'); 
+let filledCount = 0;
+
+// --- 言語切り替えロジック ---
+let currentLang = localStorage.getItem('quizLang') || 'en'; 
+
+function updateContent(lang) {
+    const content = LANG_CONTENT[lang];
+    if (!content) return;
+
+    // HTML lang属性とタイトル
+    document.documentElement.lang = content.langCode;
+    document.getElementById('htmlTitle').textContent = content.title;
+    
+    // メインコンテンツ
+    document.getElementById('mainTitle').textContent = content.mainTitle;
+    document.getElementById('remaining').innerHTML = content.remaining(courseData.length - filledCount);
+    document.getElementById('courseInput').placeholder = content.placeholder;
+    
+    // **言語切り替えボタンの画像を更新**
+    langToggleBtn.style.backgroundImage = `url('${content.toggleFlag}')`;
+
+    // モーダルコンテンツ
+    document.getElementById('modalTitle').textContent = content.modalTitle;
+    document.getElementById('modalContent').innerHTML = content.modalContent;
+    
+    // グローバル状態更新
+    currentLang = lang;
+    localStorage.setItem('quizLang', lang);
+
+    // ボックス内のコース名を更新（埋まっている場合のみ）
+    updateCourseBoxesDisplay();
+}
+
+function updateCourseBoxesDisplay() {
+    const index = LANG_CONTENT[currentLang].courseNameIndex;
+    boxes.forEach((box, idx) => {
+        if (box.classList.contains("filled")) {
+            // 埋まっている場合は、現在の言語の正式名称を表示
+            box.textContent = courseData[idx][index];
+        }
+    });
+}
+
+function toggleLanguage() {
+    const newLang = (currentLang === 'ja') ? 'en' : 'ja';
+    updateContent(newLang);
+}
+
+
+// --- 初期化関数 ---
+function initGame() {
+  // DOM generation
+  for(let i=0;i<courseData.length;i+=4){
+    const row = document.createElement("div");
+    row.className = "cup-row";
+
+    const cupImg = document.createElement("img");
+    cupImg.className = "cup-image";
+    const cupIndex = Math.floor(i/4) + 1;
+    cupImg.src = `images/${cupIndex}.png`;
+    cupImg.alt = `cup-${cupIndex}`;
+    row.appendChild(cupImg);
+
+    for(let j=i;j<i+4; j++){
+      if (j >= courseData.length) break; 
+      
+      const box = document.createElement("div");
+      box.className = "course-box";
+      box.textContent = "???";
+      box.dataset.courseIndex = j;
+      boxes.push(box);
+      row.appendChild(box);
+    }
+
+    contentArea.appendChild(row);
+  }
+
+  // initialize remaining count & apply saved language
+  updateContent(currentLang);
+
+  // Set up event listeners
+  inputEl.addEventListener("keydown", e=>{
+    if(e.key === "Enter") {
+      e.preventDefault();
+      submitInput();
+    }
+  });
+  inputEl.addEventListener("change", submitInput);
+  langToggleBtn.addEventListener('click', toggleLanguage);
+}
+
+// --- Normalization function (for easier input/Acronym comparison) ---
+function normKey(s){
+  if(!s) return "";
+  // NFKC normalize, lowercase, remove full/half-width spaces, trim surrounding whitespace
+  return String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,'').trim();
+}
+
+// --- find index by input (Full Name or Acronym) ---
+function findCourseIndexByInput(input, langIndex){
+  const n = normKey(input);
+  if(!n) return -1;
+
+  // 1. First compare with the official name (Index 0 for JA, 1 for EN)
+  for(let i=0;i<courseData.length;i++){
+    const officialName = courseData[i][langIndex]; // JA or EN Official Name
+    if(normKey(officialName) === n) return i;
+  }
+
+  // 2. Next compare with abbreviations (Index 2 is the acronym list)
+  for(let i=0;i<courseData.length;i++){
+    const abbrList = Array.isArray(courseData[i][2]) ? courseData[i][2] : []; 
+    
+    // Check the abbreviation list in order
+    for (const abbr of abbrList) {
+        if(normKey(abbr) === n) return i;
+    }
+  }
+  return -1;
+}
+
+// --- Input processing ---
+function removeErrorClass() {
+  inputEl.classList.remove("error");
+  inputEl.removeEventListener("animationend", removeErrorClass);
+}
+
+function submitInput(){
+  const raw = inputEl.value || "";
+  const v = raw.trim();
+  
+  if(!v || courseData.length === 0) {
+    inputEl.value = "";
+    return;
+  }
+
+  // 現在の言語のコース名インデックスを取得
+  const langIndex = LANG_CONTENT[currentLang].courseNameIndex;
+  
+  // 現在の言語の正式名称または略称でコースを検索
+  const idx = findCourseIndexByInput(v, langIndex); 
+  let cleared = false;
+
+  if(idx !== -1 && boxes[idx]){
+    const box = boxes[idx];
+    if(!box.classList.contains("filled")){
+      // 新しい正解の場合: 現在の言語の正式名称をボックスに表示
+      box.classList.add("filled");
+      box.textContent = courseData[idx][langIndex]; 
+      filledCount++;
+      // カウント表示を言語に合わせて更新
+      document.getElementById('remaining').innerHTML = LANG_CONTENT[currentLang].remaining(boxes.length - filledCount);
+      inputEl.classList.remove("error");
+      cleared = true;
+    } else {
+      // 既に埋まっている場合
+      cleared = true;
+    }
+  } else {
+    // 不正解
+    inputEl.classList.add("error");
+    inputEl.removeEventListener("animationend", removeErrorClass);
+    inputEl.addEventListener("animationend", removeErrorClass, {once: true}); 
+  }
+  
+  if(cleared){
+    inputEl.value = "";
+  }
+}
+
+// --- Help Modal open/close logic ---
+const helpButton = document.getElementById('helpButton');
+const helpModal = document.getElementById('helpModal');
+const modalClose = document.querySelector('.modal-close');
+const body = document.body; // body要素への参照を追加
+
+helpButton.addEventListener('click', () => {
+  helpModal.style.display = 'flex';
+  body.classList.add('no-scroll'); // 追加: スクロール禁止
+});
+
+modalClose.addEventListener('click', () => {
+  helpModal.style.display = 'none';
+  body.classList.remove('no-scroll'); // 追加: スクロール許可
+});
+
+helpModal.addEventListener('click', (e) => {
+  if (e.target.id === 'helpModal') {
+    helpModal.style.display = 'none';
+    body.classList.remove('no-scroll'); // 追加: スクロール許可
+  }
+});
+
+// Start Game
+initGame();
+</script>
+</body>
+</html>
